@@ -1,230 +1,57 @@
-# Rebuilding App UI From Reference Image
+# Rebuilding App UI From Reference Image — V2.1.1
 
-A reusable Agent Skill for rebuilding mobile/app interfaces from reference screenshots into **real HTML/CSS or React UI**, with emphasis on visual fidelity, maintainable structure, preserved visual assets, and iterative visual QA.
+把**已提供的页面图片 / 设计稿**还原为真实、可维护、可交互的 App UI。适用 React、Vue、HTML/CSS、UniApp 等现有工程；不预设行业或特定角色设计。
 
-> 中文：这是一个从真实「图片 → HTML → React → 视觉 QA」项目中沉淀出的可复用 Skill。目标不是把截图当背景贴上去，而是把参考图真正重建成可运行、可交互、可继续维护的 UI。
+## 何时用
 
-## What problem does this solve?
+- 有图片，要做完整页面、多个页面或 UI 修复。
+- 已有 React 页面，要迁移到 Vue3 / UniApp 并保持原设计。
+- 已有 UI 和参考图，想要进行视觉 QA / 回归测试。
+- **不用**：仅有 App 想法、想先生成设计图、后端独立任务、无目标的重设计（适用 [App 设计 Skill](https://github.com/taowuhu/app-idea-to-design)）。
 
-Rebuilding a UI from a screenshot often fails in predictable ways:
+## 安装
 
-- the first version only resembles the reference loosely;
-- developers polish small details before fixing the overall geometry;
-- confirmed raster assets are accidentally removed during refactors;
-- hero images develop seams, ghost layers, or duplicated backgrounds;
-- absolute-position patches accumulate until the page becomes fragile;
-- HTML looks acceptable, but the later React refactor drifts away from the reference;
-- QA screenshots, temporary overlays, and research files leak into runtime code.
-
-This Skill defines a repeatable workflow to avoid those problems.
-
-## Core principle
-
-**Rebuild the reference as a functioning UI, not as a flattened screenshot.**
-
-The workflow prioritizes:
-
-1. reference dimensions and page geometry;
-2. whole-page fidelity before local polish;
-3. correct use of raster assets vs. real UI elements;
-4. semantic componentization for interactive/repeated regions;
-5. same-viewport visual QA;
-6. build/runtime verification before completion.
-
-## Workflow
-
-```text
-Reference image
-      ↓
-Lock viewport / dimensions / aspect ratio
-      ↓
-Decompose the page into semantic regions
-      ↓
-Decide raster vs HTML/CSS/React
-      ↓
-Implement the complete page
-      ↓
-Compare at the same viewport
-      ↓
-Fix macro geometry first
-      ↓
-Fix typography / crop / icons / spacing
-      ↓
-Add interactions and navigation
-      ↓
-Build / type / lint / test
-      ↓
-Completion gate
+```bash
+npx -y skills add taowuhu/rebuilding-app-ui-from-reference-image --skill rebuilding-app-ui-from-reference-image
 ```
 
-### 1. Lock the reference
+## 最快开始
 
-Before coding, establish:
+1. 放置整个 `rebuilding-app-ui-from-reference-image` 文件夹到 Codex 可读取的技能目录，或在项目中直接要求 Codex 读取 `SKILL.md`。不同工具的安装目录可能不同，遵循其实际说明。
+2. 提供设计图、可用独立图片素材和现有代码仓库；如有多页，尽量标注页面与路线对应关系，无法确认的由 Agent 扫描工程后标记 `UNKNOWN`。
+3. 复制 [使用指令_图片到代码.md](使用指令_图片到代码.md) 的提示词。
+4. 要求 Codex 先产出简要页面/素材映射，再实现整页、运行实际画面、截图对比与交互测试。
 
-- reference width and height;
-- target viewport;
-- aspect ratio;
-- major sections;
-- important crop boundaries;
-- interactive hotspots.
+## 实际执行重点
 
-Do not start by guessing component sizes independently.
+- 多页面批量制作：先两张代表页**校准**，随后继续剩余页面；不能只做两张就报告全部完成。
+- 图片切分：全页设计图、真实独立素材、可交互 UI 需要区分；不能假装从扁平截图裁出了完整透明角色。
+- 保留 Auth、Device、路由、状态及已有素材；未经授权不擅自改动。
+- 使用[共享交接清单](references/handoff-checklist.md)接收设计。可用的待确认参考图可用于可回退的实现，运行截图对比与设计确认分别记录。
+- 同一视口或有记录的等价视口进行实际渲染对比。浏览器测试不等于原生 iOS/Android 测试。
+- 未执行的检查不能标 PASS。
 
-### 2. Separate raster from real UI
+## 文件说明
 
-Keep visual content as raster when it is genuinely image-based, but rebuild interface elements as real UI whenever practical.
+| 文件 | 说明 |
+| --- | --- |
+| `SKILL.md` | 入口、场景、执行门禁及引用指路 |
+| `references/input-contract.md` | 输入及更改范围 |
+| `references/screen-contract.md` | 多页面映射、交互合同 |
+| `references/asset-contract.md` | 原始素材、截图切图与透明层规范 |
+| `references/batch-implementation.md` | 整页批量实现与共享组件冻结 |
+| `references/framework-checks.md` | React/Vue/UniApp 和平台验证 |
+| `references/visual-acceptance-v2.md` | 截图和差异验收 |
+| `references/qa-report-template.md` | 按页报告与 PASS/FAIL/BLOCKED |
+| `references/eval-cases.md` | 真实任务评测用例（需要执行） |
+| `scripts/validate_skill.py` | 本地结构和 Markdown 链接静态检查 |
 
-Typical examples:
+## 校验
 
-- **Raster:** hero photography, pet/product artwork, complex illustrations.
-- **HTML/CSS/React:** headers, cards, pills, buttons, text, navigation, status indicators.
-
-Avoid screenshot-as-background shortcuts for the whole interface.
-
-### 3. Build the whole page first
-
-Implement the complete page structure before repeatedly micro-tuning individual components.
-
-The page should first become structurally correct:
-
-- header / identity area;
-- status blocks;
-- hero / primary visual;
-- main cards;
-- floating or hidden actions;
-- bottom navigation.
-
-Only then move into pixel-level refinement.
-
-### 4. Preserve confirmed assets
-
-Once a visual asset has been confirmed, preserve it through React/CSS refactors unless replacement is explicitly requested.
-
-Do not silently replace, remove, or recreate a correct source asset just because the surrounding layout is being reorganized.
-
-### 5. Run visual QA from macro to micro
-
-Always compare at the **same viewport as the reference**.
-
-Recommended order:
-
-1. frame / overall scale;
-2. major section positions;
-3. width, height, padding, gaps;
-4. image crop and `object-position`;
-5. typography;
-6. icons and decorative details.
-
-Fix large geometry errors before small cosmetic ones.
-
-A development-only reference overlay can be useful for alignment, but it must never ship to production.
-
-### 6. Reject patch-layer fixes
-
-Do not hide structural mistakes with arbitrary:
-
-- masks;
-- floor extensions;
-- blend patches;
-- duplicate hero layers;
-- decorative cover-up elements.
-
-If the reference only needs one raster hero layer, keep one raster hero layer.
-
-### 7. Verify runtime quality
-
-Before declaring the page complete:
-
-- run the available build/type/lint/tests;
-- verify route loading;
-- test major click targets;
-- verify navigation;
-- check that no QA overlay ships to production;
-- confirm there are no ghost layers, seams, or duplicated assets.
-
-## Visual QA checklist
-
-The detailed checklist lives in:
-
-[`references/visual-qa-checklist.md`](references/visual-qa-checklist.md)
-
-Key rejection conditions include:
-
-- unintended white margins;
-- global scaling mismatch;
-- hero/background seams;
-- collapsed card spacing;
-- status bar drift;
-- bottom-navigation drift;
-- ghost or duplicate layers;
-- confirmed assets disappearing after refactor;
-- temporary QA overlays included in production.
-
-## Repository structure
-
-```text
-rebuilding-app-ui-from-reference-image/
-├── README.md
-├── SKILL.md
-└── references/
-    ├── visual-qa-checklist.md
-    └── workflow-pattern.md
+```bash
+python scripts/validate_skill.py
 ```
 
-### `SKILL.md`
+这只测试 Skill 的静态结构和引用，不测试 Agent 是否真实能复原页面，也不会自动上传 GitHub。
 
-The core reusable instructions for an AI coding agent.
-
-### `references/workflow-pattern.md`
-
-Stable workflow lessons distilled from real reference-driven UI reconstruction work.
-
-### `references/visual-qa-checklist.md`
-
-A focused checklist for comparing the implementation against the reference image.
-
-## When to use this Skill
-
-Use it when you need to:
-
-- rebuild a mobile UI from one or more screenshots;
-- convert a static reference into HTML/CSS;
-- move a visually matched HTML prototype into React;
-- refactor an existing reference-based page without losing fidelity;
-- preserve confirmed raster assets while improving structure;
-- perform iterative visual QA on a screenshot-driven implementation.
-
-It is especially useful when the target UI must be both **visually faithful** and **maintainable after the first reconstruction**.
-
-## Example prompt
-
-```text
-Use the rebuilding-app-ui-from-reference-image skill to rebuild the attached
-mobile UI in React.
-
-Requirements:
-- match the reference at its original viewport;
-- implement the full page before micro-adjustments;
-- preserve all confirmed raster assets;
-- use real HTML/React for cards, text, buttons, and navigation;
-- fix macro geometry before typography polish;
-- do not use the full screenshot as the page background;
-- do not add arbitrary mask/floor/blend patch layers;
-- run visual QA and project checks before declaring completion.
-```
-
-## Design philosophy
-
-This Skill follows a simple hierarchy:
-
-> **Correct structure → correct geometry → correct assets → correct details → working interaction.**
-
-A UI that looks close in one screenshot but is built from fragile patches is not considered complete. A successful reconstruction should remain understandable, editable, and extensible after the initial visual match.
-
-## Origin
-
-This Skill was distilled from an iterative real-world workflow that moved from **reference image → HTML/CSS → React componentization → visual QA → runtime verification**. The repeated failure modes and successful fixes were converted into reusable rules so the same reconstruction process can be applied to future app UI work.
-
-## License
-
-No license has been added yet. Add one before reuse/distribution if you want to define explicit permissions for others.
+原始公开仓库： https://github.com/taowuhu/rebuilding-app-ui-from-reference-image
