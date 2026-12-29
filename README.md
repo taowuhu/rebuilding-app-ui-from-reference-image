@@ -1,3 +1,5 @@
+![从山景页面参考图到代码实现，再到可点击的手机界面](assets/banner.webp)
+
 # Rebuilding App UI From Reference Image — V2.1.1
 
 把**已提供的页面图片 / 设计稿**还原为真实、可维护、可交互的 App UI。适用 React、Vue、HTML/CSS、UniApp 等现有工程；不预设行业或特定角色设计。
