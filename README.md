@@ -7,7 +7,7 @@
 - 有图片，要做完整页面、多个页面或 UI 修复。
 - 已有 React 页面，要迁移到 Vue3 / UniApp 并保持原设计。
 - 已有 UI 和参考图，想要进行视觉 QA / 回归测试。
-- **不用**：仅有 App 想法、想先生成设计图、后端独立任务、无目标的重设计（适用 [App 设计 Skill](https://github.com/taowuhu/app-idea-to-design)）。
+- 只有初步想法、需要设计新页面或重新梳理流程时，先用 [App 设计 Skill](https://github.com/taowuhu/app-idea-to-design)。纯后端问题交给现有工程流程处理。
 
 ## 安装
 
@@ -27,7 +27,7 @@ npx -y skills add taowuhu/rebuilding-app-ui-from-reference-image --skill rebuild
 - 多页面批量制作：先两张代表页**校准**，随后继续剩余页面；不能只做两张就报告全部完成。
 - 图片切分：全页设计图、真实独立素材、可交互 UI 需要区分；不能假装从扁平截图裁出了完整透明角色。
 - 保留 Auth、Device、路由、状态及已有素材；未经授权不擅自改动。
-- 使用[共享交接清单](references/handoff-checklist.md)接收设计。可用的待确认参考图可用于可回退的实现，运行截图对比与设计确认分别记录。
+- 使用[共享交接清单](references/handoff-checklist.md)接收设计。参考图尚未定稿时，可以先做可回退的实现，分别记录运行截图对比和设计确认结果。
 - 同一视口或有记录的等价视口进行实际渲染对比。浏览器测试不等于原生 iOS/Android 测试。
 - 未执行的检查不能标 PASS。
 
